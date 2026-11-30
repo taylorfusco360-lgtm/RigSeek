@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RigSeek Weekly Deals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a working price board for people who buy iron; blunt, fast to scan.
+IDEA: the yard price tag and the auction sheet, hung on a steel board.
+PICTURE: a row of tag-shaped top picks, then the full sortable deal sheet.
+COLOUR and TYPE: white ground, graphite ink, hi-vis orange tags, steel blue for auctions; Barlow Condensed signage + Barlow.
+LAYOUT: masthead band, top-5 tag rail, sticky filter bar, one deal table that stacks on phones.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#15171a,#eceef0);--mute:light-dark(#5b6168,#a2a8af);--line:light-dark(#e1e3e6,#2a2e33);--panel:light-dark(#f4f5f6,#1a1d21);--hv:#ff5a00;--hvInk:#1a0d00;--steel:light-dark(#2f5574,#7fb0d6);--ok:light-dark(#18794e,#5ccf96)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.mast{background:var(--hv);color:var(--hvInk);padding-bottom:clamp(20px,3vw,36px)}
+.mast h1{font:800 clamp(44px,8vw,84px)/0.95 "Barlow Condensed",sans-serif;margin:0;letter-spacing:-.01em}
+.mast p{margin:.5em 0 0;font-size:17px;max-width:62ch;font-weight:500}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;font-weight:600;font-size:15px}
+.share{margin-top:18px;font:700 18px Barlow,sans-serif;min-height:48px;padding:0 22px;border-radius:24px;border:0;background:var(--hvInk);color:#fff;cursor:pointer}
+.sharePanel{margin-top:12px;background:#fff;color:#15171a;border-radius:10px;padding:16px;max-width:560px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.sharePanel label{font-weight:600;font-size:14px;display:block;margin-bottom:6px}
+.shareRow{display:flex;gap:8px;flex-wrap:wrap}
+.shareRow input{flex:1 1 220px;font:16px Barlow,sans-serif;min-height:44px;padding:0 10px;border:1px solid #c9cdd2;border-radius:8px;color:#15171a;background:#fff}
+.sbtn{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--hv);color:var(--hvInk);cursor:pointer}
+.sbtn.alt{margin-top:10px;background:#eef0f2;color:#15171a}
+.sstat{margin:10px 0 0;font-size:14px;min-height:1.2em}
+h2{font:700 clamp(26px,3.4vw,34px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 14px;text-wrap:balance}
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px}
+.tag{flex:0 0 min(300px,82vw);scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-radius:10px 10px 10px 10px;padding:18px 18px 16px 30px;position:relative}
+.tag::before{content:"";position:absolute;left:11px;top:22px;width:10px;height:10px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px var(--line)}
+.tag .k{font-size:13px;color:var(--mute);font-weight:600}
+.tag .t{font:700 21px/1.15 "Barlow Condensed",sans-serif;margin:4px 0 8px}
+.tag .p{font:800 34px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.tag .w{font-size:14px;margin-top:8px;color:var(--mute)}
+.tag a{display:inline-block;margin-top:10px;font-weight:600;font-size:14px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar input,.bar select{font:16px Barlow,sans-serif;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.bar input{flex:1 1 200px}
+:focus-visible{outline:3px solid var(--hv);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:10px 8px;border-bottom:2px solid var(--ink)}
+td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num{text-align:right;white-space:nowrap;font:700 19px/1.2 "Barlow Condensed",sans-serif}
+.it{font-weight:600}
+.sub{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.kind{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;margin-top:4px}
+.kind.Listing{background:var(--hv);color:var(--hvInk)}.kind.Auction{background:var(--steel);color:var(--bg)}.kind.Incentive{border:1px solid var(--ok);color:var(--ok)}
+.warn{color:light-dark(#a33a00,#ffab7a);font-size:13px;display:block;margin-top:3px}
+.nowrap{white-space:nowrap}
+.empty{padding:28px 0;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin-top:14px;max-width:80ch}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:22px}
+.how h3{font:700 20px "Barlow Condensed",sans-serif;margin:0 0 4px}
+.how p{margin:0;font-size:15px}
+footer{border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font:600 12px Barlow,sans-serif}.stack td:empty{display:none}td.num{text-align:start}}
+@media(prefers-reduced-motion:no-preference){.tag{transition:transform .15s}.tag:hover{transform:translateY(-3px)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="mast band">
+  <div class="wrap">
+    <h1>RigSeek</h1>
+    <p>The week's best-priced trucks, heavy equipment, tractors and trailers from across the US, checked against market prices.</p>
+    <div class="meta"><span>Week of Nov 30, 2026</span><span id="count"></span><span>Next update: Mon, Dec 7</span></div>
+    <button class="share" id="shareBtn" type="button" aria-expanded="false" aria-controls="sharePanel">Share RigSeek</button>
+    <div class="sharePanel" id="sharePanel" hidden>
+      <label for="shareUrl">Link to this page</label>
+      <div class="shareRow"><input id="shareUrl" readonly value="https://taylorfusco360-lgtm.github.io/RigSeek/"><button type="button" class="sbtn" id="copyLink">Copy link</button></div>
+      <button type="button" class="sbtn alt" id="copyMsg">Copy a ready-to-send text</button>
+      <p class="sstat" id="shareStatus" role="status"></p>
+    </div>
+  </div>
+</header>
+
+<section class="band" aria-labelledby="top5">
+  <div class="wrap">
+    <h2 id="top5">Top 5 deals this week</h2>
+    <div class="rail" id="rail"></div>
+  </div>
+</section>
+
+<nav class="bar" aria-label="Filter deals">
+  <div class="wrap">
+    <div id="cats" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    <input id="q" type="search" placeholder="Search make, model or state" aria-label="Search deals">
+    <select id="kind" aria-label="Deal type"><option value="">All types</option><option>Listing</option><option>Auction</option><option>Incentive</option></select>
+    <select id="sort" aria-label="Sort"><option value="cat">Sort: category</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option><option value="close">Closing soonest</option></select>
+  </div>
+</nav>
+
+<section class="band" aria-labelledby="all">
+  <div class="wrap">
+    <h2 id="all">All deals</h2>
+    <table class="stack">
+      <thead><tr><th>Item</th><th>Price / bid</th><th>Miles / hours</th><th>Location</th><th>Why it's a deal</th><th>Source</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>No deals match those filters.</div>
+    <p class="note">Prices and bids were checked on Nov 30, 2026. Listings sell and auction bids climb, so confirm on the source before you travel or bid. Auction "current bids" are early and usually rise sharply near the close. RigSeek never contacts sellers or bids for you.</p>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap how">
+    <div><h3>How deals are picked</h3><p>Dealer listings must carry a below-market rating (CarGurus "Great Deal") or beat a comparable listing. Auctions are no-reserve sales closing within about two weeks with low current bids.</p></div>
+    <div><h3>What gets flagged</h3><p>Salvage and insurance titles, known mechanical issues, very high miles and possible scams are labelled or left out.</p></div>
+    <div><h3>Fresh every Monday</h3><p>RigSeek searches dealers, auctions, government surplus and manufacturer offers each week and replaces this list.</p></div>
+  </div>
+</footer>
+
+<script>
+{
+const D=[
+// Trucks & cars
+{c:"Trucks & cars",k:"Listing",t:"2023 Chevrolet Colorado Work Truck Crew Cab RWD",p:26107,u:"1,943 mi",l:"Lewiston, ID",w:"CarGurus Great Deal; nearly new miles on a 2023",s:"CarGurus",url:"https://www.cargurus.com/Cars/spt-best-trucks-Troy_L7185"},
+{c:"Trucks & cars",k:"Listing",t:"2024 Chevrolet Silverado 1500 Work Truck Regular Cab LB",p:26087,u:"14,936 mi",l:"Safford, AZ",w:"CarGurus Great Deal; V8 full-size under $26.1k",s:"CarGurus",url:"https://www.cargurus.com/Cars/spt-best-mpg-trucks-Pinetop_L1241"},
+{c:"Trucks & cars",k:"Listing",t:"2023 Ram 1500 Big Horn Crew Cab 4WD",p:31822,u:"38,386 mi",l:"Spokane Valley, WA",w:"CarGurus Great Deal",s:"CarGurus",url:"https://www.cargurus.com/Cars/spt-best-trucks-Troy_L7185"},
+{c:"Trucks & cars",k:"Listing",t:"2023 Ford F-150 XLT SuperCrew 4WD",p:35436,u:"34,280 mi",l:"Spokane Valley, WA",w:"CarGurus Great Deal",s:"CarGurus",url:"https://www.cargurus.com/Cars/spt-best-trucks-Troy_L7185"},
+{c:"Trucks & cars",k:"Listing",t:"2022 GMC Canyon Elevation Crew Cab 4WD",p:26200,u:"47,273 mi",l:"Post Falls, ID",w:"CarGurus Great Deal",s:"CarGurus",url:"https://www.cargurus.com/Cars/spt-best-trucks-Troy_L7185"},
+{c:"Trucks & cars",k:"Listing",t:"2022 Honda Ridgeline Black Edition AWD",p:29876,u:"39,331 mi",l:"Jacksonville, FL",w:"CarGurus Great Deal; top trim",s:"CarGurus",url:"https://www.cargurus.com/Cars/spt-small-trucks-Alachua_L5086"},
+{c:"Trucks & cars",k:"Listing",t:"2021 Jeep Gladiator Mojave Crew Cab 4WD",p:31497,u:"39,051 mi",l:"Birmingham, AL",w:"CarGurus Great Deal; off-road trim",s:"CarGurus",url:"https://www.cargurus.com/Cars/spt-best-trucks-Marion_L589"},
+{c:"Trucks & cars",k:"Listing",t:"2022 GMC Sierra 1500 SLT Crew Cab 4WD",p:27454,u:"143,060 mi",l:"Raleigh, NC",w:"CarGurus Great Deal",x:"High miles: get an inspection",s:"CarGurus",url:"https://www.cargurus.com/Cars/l-Used-Pickup-Truck-Cary-bg5_L25097"},
+{c:"Trucks & cars",k:"Listing",t:"2016 GMC Sierra 2500HD SLT Crew Cab 4WD",p:18990,u:"194,372 mi",l:"Albany, OR",w:"CarGurus Great Deal; cheapest 3/4-ton found",x:"Very high miles",s:"CarGurus",url:"https://cargurus.com/Cars/t-Used-GMC-Sierra-2500HD-SLT-Crew-Cab-4WD-t85206"},
+// Heavy equipment
+{c:"Heavy equipment",k:"Auction",t:"2023 Caterpillar 303.5CR mini excavator",p:5000,b:"16 bids",u:"795 hrs",l:"Jonesboro, AR",d:"2026-12-03",w:"No reserve, low hours, lender lease return. Recent comp: 2022 Yanmar SV40 sold for $29,150",s:"Purple Wave",url:"https://www.purplewave.com/inventory/construction-equipment/excavators/for-sale/near-cape-girardeau-missouri"},
+{c:"Heavy equipment",k:"Auction",t:"2023 Kubota U27-4 mini excavator",p:7500,b:"26 bids",u:"—",l:"Denver, CO",d:"2026-12-03",w:"No reserve, 2023 model",s:"Purple Wave",url:"https://www.purplewave.com/inventory/construction-equipment/excavators/for-sale/near-denver-colorado"},
+{c:"Heavy equipment",k:"Auction",t:"2022 Kubota SSV65 skid steer",p:5600,b:"10 bids",u:"—",l:"Bardstown, KY",d:"2026-12-17",w:"No reserve, 2022 machine, 2+ weeks of bidding left",s:"Purple Wave",url:"https://www.purplewave.com/inventory/construction-equipment/skid-steer-loaders/for-sale/near-kettering-ohio"},
+{c:"Heavy equipment",k:"Auction",t:"2017 Yanmar VIO35-6A mini excavator",p:4000,b:"15 bids",u:"—",l:"Bowling Green, MO",d:"2026-12-03",w:"No reserve. A similar VIO35-6A drew $11,000 in Feb",s:"Purple Wave",url:"https://www.purplewave.com/inventory/construction-equipment/excavators/for-sale/near-cape-girardeau-missouri"},
+{c:"Heavy equipment",k:"Auction",t:"2018 Caterpillar 315F excavator",p:10,b:"1 bid",u:"4,049 hrs",l:"Amarillo, TX",d:"2026-12-17",w:"No reserve; bidding barely started",s:"Purple Wave",url:"https://www.purplewave.com/inventory/construction-equipment/excavators/for-sale/near-denver-colorado"},
+{c:"Heavy equipment",k:"Auction",t:"Kubota SVL95-2S compact track loader",p:1250,b:"6 bids",u:"—",l:"Jeffersonville, IN",d:"2026-12-17",w:"No reserve; large-frame CTL, early bidding",s:"Purple Wave",url:"https://www.purplewave.com/inventory/construction-equipment/skid-steer-loaders/for-sale/near-parma-ohio"},
+{c:"Heavy equipment",k:"Auction",t:"2013 Bobcat T650 compact track loader",p:1850,b:"6 bids",u:"—",l:"Moraine, OH",d:"2026-12-03",w:"No reserve",x:"Insurance salvage",s:"Purple Wave",url:"https://www.purplewave.com/inventory/construction-equipment/skid-steer-loaders/for-sale/near-kettering-ohio"},
+// Farm & tractors
+{c:"Farm & tractors",k:"Auction",t:"2020 Case IH Steiger 470 4WD tractor",p:50000,b:"22 bids",u:"3,549 hrs",l:"DeWitt, AR",d:"2026-12-09",w:"No reserve, dealer consignment; big-horsepower 4WD",s:"Purple Wave",url:"https://www.purplewave.com/inventory/farm-equipment/for-sale/near-bessemer-alabama"},
+{c:"Farm & tractors",k:"Auction",t:"2019 New Holland TS6.110 MFWD tractor",p:5100,b:"4 bids",u:"3,947 hrs",l:"Madison, IN",d:"2026-12-01",w:"No reserve, county-owned; only 4 bids so far",s:"Purple Wave",url:"https://www.purplewave.com/inventory/farm-equipment/for-sale/near-gahanna-ohio"},
+{c:"Farm & tractors",k:"Auction",t:"2003 New Holland TC29D MFWD compact tractor",p:2000,b:"14 bids",u:"578 hrs",l:"Midland, TX",d:"2026-12-02",w:"No reserve, very low hours",s:"Purple Wave",url:"https://www.purplewave.com/inventory/farm-equipment/ag-tractor/for-sale/near-san-angelo-texas"},
+{c:"Farm & tractors",k:"Auction",t:"Kubota L4330D MFWD tractor",p:3100,b:"16 bids",u:"Unknown",l:"Akron, OH",d:"2026-12-03",w:"No reserve",s:"Purple Wave",url:"https://www.purplewave.com/inventory/farm-equipment/for-sale/near-parma-ohio"},
+{c:"Farm & tractors",k:"Auction",t:"2012 John Deere 7215R MFWD tractor",p:2050,b:"13 bids",u:"—",l:"Stuttgart, AR",d:"2026-12-09",w:"No reserve, dealer consignment; early bidding",s:"Purple Wave",url:"https://www.purplewave.com/inventory/farm-equipment/for-sale/near-gulfport-mississippi"},
+{c:"Farm & tractors",k:"Auction",t:"2020 John Deere 3038E MFWD compact tractor",p:1550,b:"11 bids",u:"—",l:"Saint Peters, MO",d:"2026-12-09",w:"No reserve, rental fleet unit",x:"Seller notes possible electrical and shuttle issues",s:"Purple Wave",url:"https://www.purplewave.com/inventory/farm-equipment/ag-tractor/for-sale/near-st.-louis-missouri"},
+{c:"Farm & tractors",k:"Auction",t:"2013 Case IH Magnum 180 MFWD tractor",p:525,b:"5 bids",u:"10,284 hrs",l:"Parks, LA",d:"2026-12-09",w:"No reserve",x:"High hours",s:"Purple Wave",url:"https://www.purplewave.com/inventory/farm-equipment/for-sale/near-gulfport-mississippi"},
+// Trailers & powersports
+{c:"Trailers & powersports",k:"Listing",t:"New 2026 Diamond C DEC207 24'×102\" deckover trailer",p:12890,u:"New",l:"Vienna, WV",w:"$910 (about 7%) under the same model listed at $13,800 in Brush, CO",s:"Equipment Trader",url:"https://www.equipmenttrader.com/listing/2026-Diamond+C+Trailers-DEC+207+24X102-5039871474"},
+{c:"Trailers & powersports",k:"Listing",t:"New Texas Pride 8'×20' gooseneck 16K dump trailer (loaded)",p:16995,u:"New",l:"Ships to nearest lot",w:"Dealer sale price, $2,200 off",s:"Texas Pride Trailers",url:"https://texaspridetrailers.com/rewards/"},
+{c:"Trailers & powersports",k:"Listing",t:"New Texas Pride 7'×14'×3' 14K bumper-pull dump trailer",p:9945,u:"New",l:"Oakridge, OR",w:"Clearance, $1,175 off",s:"Texas Pride Trailers",url:"https://texaspridetrailers.com/rewards/"},
+{c:"Trailers & powersports",k:"Listing",t:"New 2026 Currahee E718.10KD 18' equipment trailer",p:4999,u:"New",l:"Weedsport, NY",w:"Lowest-priced new 18' equipment trailer in this week's search",s:"Truck Paper",url:"https://www.truckpaper.com/listing/for-sale/254102177/2026-currahee"},
+// Incentives
+{c:"Trucks & cars",k:"Incentive",t:"2026 Honda Ridgeline: 1.99% APR up to 36 months",p:null,u:"New",l:"Nationwide",d:"2027-01-04",w:"One of the few November truck offers still running into January",s:"Kelley Blue Book",url:"https://www.kbb.com/best-cars/best-truck-deals/"},
+{c:"Farm & tractors",k:"Incentive",t:"Kubota stand-alone financing on new implements",p:null,u:"New",l:"Nationwide",d:"2026-12-31",w:"Promo financing on new Kubota attachments through Dec 31",s:"Kubota",url:"https://www.kubotausa.com/special-offer/implement-stand-alone-financing"}
+];
+const CATS=["All","Trucks & cars","Heavy equipment","Farm & tractors","Trailers & powersports"];
+const TOP=[0,9,23,1,11];
+const esc=v=>String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const money=n=>n==null?"See offer":"$"+n.toLocaleString("en-US");
+const day=d=>d?new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"}):"";
+let cat="All";
+const $=id=>document.getElementById(id);
+$("count").textContent=D.length+" deals";
+$("rail").innerHTML=TOP.map(i=>{const r=D[i];return `<article class="tag"><div class="k">${esc(r.c)} · ${esc(r.k)}${r.d?" · closes "+esc(day(r.d)):""}</div><div class="t">${esc(r.t)}</div><div class="p">${esc(money(r.p))}${r.k==="Auction"?'<span class="sub">current bid</span>':""}</div><div class="w">${esc(r.w)}</div><a href="${esc(r.url)}" rel="noopener">View on ${esc(r.s)} →</a></article>`}).join("");
+$("cats").innerHTML=CATS.map(c=>`<button class="chip" type="button" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+const render=()=>{
+  const q=$("q").value.trim().toLowerCase(),k=$("kind").value,s=$("sort").value;
+  let r=D.filter(x=>(cat==="All"||x.c===cat)&&(!k||x.k===k)&&(!q||(x.t+" "+x.l+" "+x.s).toLowerCase().includes(q)));
+  if(s==="lo")r.sort((a,b)=>(a.p??1e12)-(b.p??1e12));
+  if(s==="hi")r.sort((a,b)=>(b.p??-1)-(a.p??-1));
+  if(s==="close")r.sort((a,b)=>(a.d||"9999").localeCompare(b.d||"9999"));
+  if(s==="cat")r.sort((a,b)=>CATS.indexOf(a.c)-CATS.indexOf(b.c));
+  $("rows").innerHTML=r.map(x=>`<tr><td><span class="it">${esc(x.t)}</span><span class="sub">${esc(x.c)}</span><span class="kind ${esc(x.k)}">${esc(x.k)}</span></td><td class="num">${esc(money(x.p))}${x.b?`<span class="sub">${esc(x.b)}</span>`:""}</td><td class="nowrap">${esc(x.u)}</td><td>${esc(x.l)}</td><td>${esc(x.w)}${x.x?`<span class="warn">⚠ ${esc(x.x)}</span>`:""}</td><td><a href="${esc(x.url)}" rel="noopener">${esc(x.s)}</a>${x.d?`<span class="sub">${x.k==="Incentive"?"Ends":"Closes"} ${esc(day(x.d))}</span>`:""}</td></tr>`).join("");
+  $("empty").hidden=r.length>0;
+};
+$("cats").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=b.dataset.c;document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.c===cat));render()});
+["q","kind","sort"].forEach(id=>$(id).addEventListener("input",render));
+render();
+const URL_="https://taylorfusco360-lgtm.github.io/RigSeek/";
+const MSG="Check out RigSeek: the week's best deals on trucks, heavy equipment, tractors and trailers, updated every Monday. "+URL_;
+const st=$("shareStatus");
+$("shareBtn").addEventListener("click",()=>{const p=$("sharePanel");p.hidden=!p.hidden;$("shareBtn").setAttribute("aria-expanded",String(!p.hidden));st.textContent=""});
+const copy=async(text,ok)=>{try{await navigator.clipboard.writeText(text);st.textContent=ok}catch(e){const f=$("shareUrl");f.value=text;f.focus();f.select();st.textContent="Copying was blocked here. The text is selected in the box above: press Ctrl+C (or Cmd+C) to copy it."}};
+$("copyLink").addEventListener("click",()=>copy(URL_,"Link copied. Paste it into a text, email or chat."));
+$("copyMsg").addEventListener("click",()=>copy(MSG,"Message copied. Paste it into a text or email to your friend."));
+$("shareUrl").addEventListener("focus",e=>e.target.select());
+}
+</script>
+</body>
+</html>
